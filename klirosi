@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Τροχός Κλήρωσης — Bazaar 2026</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    .top-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-banner-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fcd34d;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .top-banner-prize {
+      font-size: clamp(1.25rem, 2.8vw, 1.9rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .grid-admin {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-admin { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    h2, h3 { margin-top: 0; }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(390px, 82vw);
+      height: min(390px, 82vw);
+      margin: 10px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 32px solid var(--accent);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .center-btn {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: linear-gradient(145deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: #334155;
+    }
+
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .latest-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .latest-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #34d399;
+      line-height: 1.1;
+    }
+
+    .latest-prize {
+      margin-top: 6px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .results-list {
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .result-num {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .result-prize { font-size: 0.92rem; color: var(--text); flex: 1; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .footer-link { margin-top: 24px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    .footer-link a { color: var(--muted); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-banner">
+      <div class="top-banner-label">Τρέχουσα Κλήρωση</div>
+      <div id="nowDrawingText" class="top-banner-prize">Τώρα κληρώνουμε το 156. Δώρο - La Vie en Rose</div>
+    </div>
+
+    <div id="adminView" class="grid-admin">
+      <div class="card">
+        <h2>Τροχός Κλήρωσης</h2>
+        <div class="field">
+          <label for="prizeSelect">Επιλογή ή αλλαγή τρέχοντος δώρου</label>
+          <select id="prizeSelect"></select>
+        </div>
+
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+          <button id="spinCenterBtn" class="center-btn" onclick="spinWheel()">ΓΥΡΙΣΕ</button>
+        </div>
+
+        <div class="controls-row">
+          <button id="spinBtn" class="btn btn-primary" onclick="spinWheel()">Γύρισμα Τροχού</button>
+          <button class="btn" onclick="copyViewerLink()">Αντιγραφή Link Θεατών</button>
+          <button class="btn btn-danger" onclick="resetDraw()">Reset (Μηδενισμός)</button>
+        </div>
+
+        <div id="statusMsg" class="muted" style="text-align: center; margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ρυθμίσεις &amp; Αποτελέσματα</h2>
+        <div class="latest-box">
+          <div class="muted">Τελευταίος Τυχερός Αριθμός</div>
+          <div id="adminLatestNum" class="latest-number">—</div>
+          <div id="adminLatestPrize" class="latest-prize">Δεν έχει γίνει κλήρωση ακόμη</div>
+        </div>
+
+        <div class="two-cols">
+          <div class="field">
+            <label for="minNum">Από αριθμό</label>
+            <input id="minNum" type="number" value="1" min="1" onchange="saveRange()" />
+          </div>
+          <div class="field">
+            <label for="maxNum">Έως αριθμό</label>
+            <input id="maxNum" type="number" value="200" min="1" onchange="saveRange()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text);">
+            <input id="noRepeatCheckbox" type="checkbox" checked onchange="saveRange()" style="width: auto;" />
+            Να μην ξαναβγαίνει ο ίδιος αριθμός
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="searchAdmin">Αναζήτηση αποτελέσματος (αριθμός ή δώρο)</label>
+          <input id="searchAdmin" type="text" placeholder="π.χ. 42 ή Spa..." oninput="renderResultsList('adminResults', 'searchAdmin')" />
+        </div>
+
+        <h3>Κληρωθέντα (<span id="adminCount">0</span> / <span id="totalPrizesCount">156</span>)</h3>
+        <div id="adminResults" class="results-list"></div>
+      </div>
+    </div>
+
+    <div id="viewerView" style="display: none;">
+      <div class="card" style="max-width: 780px; margin: 0 auto;">
+        <div class="latest-box">
+          <div class="muted">Τελευταίος Τυχερός Αριθμός</div>
+          <div id="viewerLatestNum" class="latest-number">—</div>
+          <div id="viewerLatestPrize" class="latest-prize">Αναμονή για την επόμενη κλήρωση...</div>
+        </div>
+
+        <div class="field">
+          <label for="searchViewer">Αναζήτηση λαχνού ή δώρου</label>
+          <input id="searchViewer" type="text" placeholder="Γράψε αριθμό ή λέξη δώρου..." oninput="renderResultsList('viewerResults', 'searchViewer')" />
+        </div>
+
+        <h3>Λίστα Αποτελεσμάτων (<span id="viewerCount">0</span>)</h3>
+        <div id="viewerResults" class="results-list"></div>
+      </div>
+    </div>
+
+    <div class="footer-link">
+      <a id="modeSwitchLink" href="?admin=1">Διαχείριση Τροχού</a>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PRIZES = [
+      "156. Δώρο - La Vie en Rose",
+      "155. Δώρο - Πετράδι",
+      "154. Δώρο - Φαρμακείο Σχολειάδη - Κυριαζάνου",
+      "153. Δώρο - anaPLASIS",
+      "152. Δώρο - Messinian Spa",
+      "151. Δώρο - Messinian Spa",
+      "150. Δώρο - Messinian Spa",
+      "149. Δώρο - Messinian Spa",
+      "148. Σακουλάκι με 2 δώρα - iRED",
+      "147. Σακουλάκι με 2 δώρα - iRED",
+      "146. Σακουλάκι με 2 δώρα - iRED",
+      "145. Σακουλάκι με 2 δώρα - iRED",
+      "144. Σακουλάκι με 2 δώρα - iRED",
+      "143. Δωροεπιταγή για ένα κοντομάνικο t-shirt με εκτύπωση σε… - YOURSPACE",
+      "142. Δωροεπιταγή 20€ - San Aeriko",
+      "141. Δωροεπιταγή 20€ - San Aeriko",
+      "140. Δωροεπιταγή 20€ - San Aeriko",
+      "139. Σετ αρωματισμού χώρου με αρωματιστή και χειροποίητα… - Kerina",
+      "138. Χειροποίητο αρωματικό κερί από φυτικό κερί σόγιας - Kerina",
+      "137. Χειροποίητο αρωματικό κερί από φυτικό κερί σόγιας - Kerina",
+      "136. Χειροποίητο αρωματικό κερί από φυτικό κερί σόγιας - Kerina",
+      "135. Αρχική συνάντηση ψυχολογικής διερεύνησης παιδιού ή… - Αλέξανδρος Διαμαντής",
+      "134. Αρχική συνάντηση ψυχολογικής διερεύνησης παιδιού ή… - Αλέξανδρος Διαμαντής",
+      "133. Κύκλος 4 συνεδριών συμβουλευτικής γονέων - Κέντρο Ψυχοθεραπείας Ενάλια",
+      "132. Κύκλος 4 συνεδριών συμβουλευτικής γονέων - Κέντρο Ψυχοθεραπείας Ενάλια",
+      "131. Ετήσια συνδρομή στο Project Parenting - Project Parenting",
+      "130. Ετήσια συνδρομή στο Project Parenting - Project Parenting",
+      "129. Ετήσια συνδρομή στο Project Parenting - Project Parenting",
+      "128. Ετήσια συνδρομή στο Project Parenting - Project Parenting",
+      "127. Ετήσια συνδρομή στο Project Parenting - Project Parenting",
+      "126. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "125. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "124. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "123. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "122. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "121. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "120. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "119. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "118. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "117. 2 δωρεάν διαδικτυακές συνεδρίες συμβουλευτικής γονέων… - Σόνια Ρομποτή",
+      "116. Δώρο αξίας 25€ - Saida Nails",
+      "115. Δώρο αξίας 25€ - Saida Nails",
+      "114. Δώρο αξίας 25€ - Saida Nails",
+      "113. Δώρο αξίας 15€ - Saida Nails",
+      "112. Δώρο αξίας 15€ - Saida Nails",
+      "111. Δωροκάρτα 30€ για ολοκληρωμένη υπηρεσία μανικιούρ - Fairy Nails",
+      "110. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "109. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "108. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "107. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "106. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "105. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "104. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "103. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "102. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "101. Δωροκάρτα για ένα κούρεμα - Barberia Atenes",
+      "100. Δωροεπιταγή για καθαρισμό προσώπου - Μαρία Αργείτου",
+      "99. Θεραπεία Pristine - Skinsathens",
+      "98. Θεραπεία Pristine - Skinsathens",
+      "97. Θεραπεία Pristine - Skinsathens",
+      "96. Ανάλυση Σύστασης Σώματος - Feel Nutrition",
+      "95. Δωροεπιταγή για ολοκληρωμένη μυοσκελετική αξιολόγηση… - Osteo Pro",
+      "94. Δωροεπιταγή για έναν μήνα προπονήσεων, με δύο… - Training Pro",
+      "93. Δωρεάν συνεδρία Ορθοσωμίας / Αξιολόγηση Στάσης Σώματος… - Zapele Orthosomia",
+      "92. Δωρεάν συνεδρία Ορθοσωμίας / Αξιολόγηση Στάσης Σώματος… - Zapele Orthosomia",
+      "91. Μηνιαία συνδρομή online group προπόνησης Ορθοσωμίας… - Zapele Orthosomia",
+      "90. Μηνιαία συνδρομή online group προπόνησης Ορθοσωμίας… - Zapele Orthosomia",
+      "89. Κουπόνι για 3 συνεδρίες Clinical Pilates - Physio BMS Plus",
+      "88. Κουπόνι για 3 συνεδρίες Clinical Pilates - Physio BMS Plus",
+      "87. Κουπόνι για 3 συνεδρίες Clinical Pilates - Physio BMS Plus",
+      "86. Κουπόνι για 5 συνεδρίες φυσικοθεραπείας - Physio BMS Plus",
+      "85. Κουπόνι για 5 συνεδρίες φυσικοθεραπείας - Physio BMS Plus",
+      "84. Κουπόνι για 5 συνεδρίες φυσικοθεραπείας - Physio BMS Plus",
+      "83. Καθαρισμός δοντιών με την ανώδυνη μέθοδο GBT - I Love My Dentist",
+      "82. Καθαρισμός δοντιών με την ανώδυνη μέθοδο GBT - I Love My Dentist",
+      "81. Δωρεάν αιματολογικό check up 11 εξετάσεων - Διαγνωστικά Κέντρα ΒΙΟΤΥΠΟΣ",
+      "80. Δωρεάν αιματολογικό check up 11 εξετάσεων - Διαγνωστικά Κέντρα ΒΙΟΤΥΠΟΣ",
+      "79. Δωρεάν αιματολογικό check up 11 εξετάσεων - Διαγνωστικά Κέντρα ΒΙΟΤΥΠΟΣ",
+      "78. Δωρεάν αιματολογικό check up 11 εξετάσεων - Διαγνωστικά Κέντρα ΒΙΟΤΥΠΟΣ",
+      "77. Δωρεάν αιματολογικό check up 11 εξετάσεων - Διαγνωστικά Κέντρα ΒΙΟΤΥΠΟΣ",
+      "76. Επαγγελματική ρακέτα τένις Dunlop FX Team, πλεγμένη,… - Nova Tennis Club Ψυχικού",
+      "75. Δίμηνο μαθημάτων χάντμπολ - Α.Π.Ο.Ψ.",
+      "74. Δίμηνο μαθημάτων χάντμπολ - Α.Π.Ο.Ψ.",
+      "73. Δίμηνο μαθημάτων χάντμπολ - Α.Π.Ο.Ψ.",
+      "72. Ανάβαση για σκι - Α.Π.Ο.Ψ.",
+      "71. Εξαήμερη διαμονή (5 διανυκτερεύσεις) στο Camping Agia… - Club Agia Anna",
+      "70. Εξαήμερη διαμονή (5 διανυκτερεύσεις) στο Camping Agia… - Club Agia Anna",
+      "69. Εξαήμερη διαμονή (5 διανυκτερεύσεις) στο Camping Agia… - Club Agia Anna",
+      "68. Εισιτήριο για την πίστα καρτ - SPEEDFORCE",
+      "67. Εισιτήριο για την πίστα καρτ - SPEEDFORCE",
+      "66. Παιχνίδι escape room Ghostbusters για έως 6 άτομα - Lockdown Escape Rooms",
+      "65. Παιχνίδι escape room Ghostbusters για έως 6 άτομα - Lockdown Escape Rooms",
+      "64. Δωρεάν οικογενειακό εισιτήριο για 4 άτομα στις 3 ζώνες - XPLORE Entertainment Center",
+      "63. Διπλή πρόσκληση για την προβολή της Θόλου «Διαδραστική… - Κέντρο Πολιτισμού «Ελληνικός Κόσμος»",
+      "62. Διπλή πρόσκληση για την προβολή της Θόλου «Διαδραστική… - Κέντρο Πολιτισμού «Ελληνικός Κόσμος»",
+      "61. Δωρεάν οικογενειακό εισιτήριο - Ολυμπιακό Μουσείο Αθήνας",
+      "60. Μηνιαία συνδρομή στην πλατφόρμα ταινιών Cinobo - Cinobo",
+      "59. Διπλή πρόσκληση για την παράσταση «Ζητείται Ελπίς» του… - Θέατρο Ελεύθερη Έκφραση",
+      "58. Διπλή πρόσκληση για την παράσταση «Ζητείται Ελπίς» του… - Θέατρο Ελεύθερη Έκφραση",
+      "57. Κατάλογος παλαιότερης έκθεσης - Εθνική Πινακοθήκη - Μουσείο Αλεξάνδρου Σούτσου",
+      "56. Οικογενειακή πρόσκληση δωρεάν εισόδου για 4 άτομα - Ελληνικό Μουσείο Αυτοκινήτου",
+      "55. Τρίωρο σεμινάριο τεχνικών βαφής και αναπαλαίωσης… - 28 Art Center",
+      "54. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "53. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "52. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "51. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "50. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "49. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "48. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "47. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "46. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "45. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "44. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "43. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "42. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "41. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "40. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "39. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "38. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "37. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "36. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "35. Δωροεπιταγή για το τεστ επαγγελματικού προσανατολισμού… - Consultum",
+      "34. Πρώτη αξιολόγηση μαθησιακών δυσκολιών - Κέντρο Διδασκαλίας «Δια…λόγου γνώση»",
+      "33. Επαγγελματικός προσανατολισμός - Κέντρο Διδασκαλίας «Δια…λόγου γνώση»",
+      "32. Ένας μήνας δωρεάν παρακολούθηση στο πρόγραμμα… - Heidi Papadopoulou",
+      "31. Ένας μήνας δωρεάν φοίτηση στο Κέντρο Μελέτης - Heidi Papadopoulou",
+      "30. Υποτροφία για την Α΄ τάξη Γαλλικών - Heidi Papadopoulou",
+      "29. Πλήρης υπηρεσία Επαγγελματικού Προσανατολισμού (τεστ… - aboutcareer.gr",
+      "28. Ολοκληρωμένο πρόγραμμα Επαγγελματικού Προσανατολισμού… - Ροζαλία Αγγελάκη",
+      "27. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "26. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "25. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "24. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "23. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "22. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "21. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "20. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "19. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "18. Δωρεάν λογαριασμός πρόσβασης σε μαθήματα για μαθητή ή… - Euclides.ai",
+      "17. Εκπαιδευτική υποτροφία: 1 μήνας δωρεάν μαθημάτων ξένης… - e-lernen.gr",
+      "16. Εκπαιδευτική υποτροφία: 1 μήνας δωρεάν μαθημάτων ξένης… - e-lernen.gr",
+      "15. Εξάμηνη συνδρομή στην εκπαιδευτική πλατφόρμα, με… - ήδη-έτερον",
+      "14. Ετήσια συνδρομή ασύγχρονης διδασκαλίας με εκπαιδευτικά… - ΑΡΝΟΣ",
+      "13. Ετήσια συνδρομή ασύγχρονης διδασκαλίας με εκπαιδευτικά… - ΑΡΝΟΣ",
+      "12. Ετήσια συνδρομή ασύγχρονης διδασκαλίας με εκπαιδευτικά… - ΑΡΝΟΣ",
+      "11. Δωροεπιταγή - Golden Sweets",
+      "10. Δωροκάρτα για μία regular classic πίτσα - Domino's",
+      "9. Δωροκάρτα για μία regular classic πίτσα - Domino's",
+      "8. Δωροκάρτα για μία regular classic πίτσα - Domino's",
+      "7. Πίτσα καταλόγου 8 κομματιών - L'Artigiano",
+      "6. Πίτσα καταλόγου 8 κομματιών - L'Artigiano",
+      "5. Γεύμα για 2 άτομα - Sablo Lounge Cafe",
+      "4. Καλοκαιρινό πακέτο: γεύμα για 2 στο Σύρμα (Ηρακλειά) και καλλυντικά Laouta - Σύρμα και Laouta",
+      "3. Δωροεπιταγή 300€ για γεύμα - PAPAIOANNOU",
+      "2. Διήμερη διαμονή με πρωινό στο Μουζάκι Καρδίτσας - IQ Holidays",
+      "1. Δύο διανυκτερεύσεις με πρωινό για 2 άτομα σε standard… - Anemolia Mountain Resort"
+    ];
+
+    const DB_URL = "https://bazaar-2026-default-rtdb.europe-west1.firebasedatabase.app/raffleState.json";
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get("admin") === "1";
+
+    const adminView = document.getElementById("adminView");
+    const viewerView = document.getElementById("viewerView");
+    const modeSwitchLink = document.getElementById("modeSwitchLink");
+
+    if (isAdmin) {
+      adminView.style.display = "grid";
+      viewerView.style.display = "none";
+      modeSwitchLink.textContent = "Όψη Θεατών";
+      modeSwitchLink.href = window.location.pathname;
+    } else {
+      adminView.style.display = "none";
+      viewerView.style.display = "block";
+      modeSwitchLink.textContent = "Διαχείριση Τροχού";
+      modeSwitchLink.href = `${window.location.pathname}?admin=1`;
+    }
+
+    let state = {
+      min: 1,
+      max: 200,
+      noRepeat: true,
+      currentPrizeIndex: 0,
+      prizes: [...DEFAULT_PRIZES],
+      results: []
+    };
+
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function getCurrentPrizeText() {
+      if (!state.prizes || state.prizes.length === 0) return "Όλα τα δώρα κληρώθηκαν!";
+      const idx = Math.min(Math.max(0, state.currentPrizeIndex || 0), state.prizes.length - 1);
+      return state.prizes[idx];
+    }
+
+    function populatePrizeSelect() {
+      const sel = document.getElementById("prizeSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      state.prizes.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = p;
+        sel.appendChild(opt);
+      });
+      sel.value = Math.min(state.currentPrizeIndex || 0, Math.max(0, state.prizes.length - 1));
+    }
+
+    document.getElementById("prizeSelect")?.addEventListener("change", async (e) => {
+      state.currentPrizeIndex = Number(e.target.value);
+      renderAll();
+      await pushStateToFirebase();
+    });
+
+    function getAvailableNumbers() {
+      const drawnSet = new Set((state.results || []).map(r => Number(r.number)));
+      const pool = [];
+      for (let n = Number(state.min); n <= Number(state.max); n++) {
+        if (!state.noRepeat || !drawnSet.has(n)) {
+          pool.push(n);
+        }
+      }
+      return pool;
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const pool = getAvailableNumbers();
+      const displayItems = pool.length > 0 ? pool.slice(0, 36) : ["—"];
+      const count = displayItems.length;
+      const arc = (2 * Math.PI) / count;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 8;
+      const palette = ["#1e293b", "#0f766e", "#b45309", "#1d4ed8", "#6d28d9", "#be123c"];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(currentAngle);
+
+      for (let i = 0; i < count; i++) {
+        const start = i * arc;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(start + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = count > 20 ? "bold 14px system-ui" : "bold 18px system-ui";
+        ctx.fillText(String(displayItems[i]), radius - 16, 6);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    window.spinWheel = function () {
+      if (isSpinning) return;
+      const pool = getAvailableNumbers();
+      if (pool.length === 0) {
+        document.getElementById("statusMsg").textContent = "Δεν υπάρχουν άλλοι διαθέσιμοι αριθμοί στο εύρος.";
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById("spinBtn").disabled = true;
+      document.getElementById("spinCenterBtn").disabled = true;
+      document.getElementById("statusMsg").textContent = "Ο τροχός γυρίζει...";
+
+      const pickedNumber = pool[Math.floor(Math.random() * pool.length)];
+      const prizeText = getCurrentPrizeText();
+      const targetAngle = currentAngle + (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI + (Math.random() - 0.5) * 0.4;
+      const duration = 3600;
+      const startTime = performance.now();
+      const startAngle = currentAngle;
+
+      function animate(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel();
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          finalizeSpin(pickedNumber, prizeText);
+        }
+      }
+      requestAnimationFrame(animate);
+    };
+
+    async function finalizeSpin(pickedNumber, prizeText) {
+      state.results = [
+        { number: pickedNumber, prize: prizeText, timestamp: Date.now() },
+        ...(state.results || [])
+      ];
+      state.currentPrizeIndex = Math.min(
+        (state.currentPrizeIndex || 0) + 1,
+        Math.max(0, state.prizes.length - 1)
+      );
+
+      renderAll();
+      await pushStateToFirebase();
+
+      isSpinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      document.getElementById("spinCenterBtn").disabled = false;
+      document.getElementById("statusMsg").textContent = `Βγήκε ο αριθμός ${pickedNumber} για το: ${prizeText}`;
+    }
+
+    window.saveRange = async function () {
+      state.min = Math.max(1, Number(document.getElementById("minNum").value) || 1);
+      state.max = Math.max(state.min, Number(document.getElementById("maxNum").value) || 200);
+      state.noRepeat = Boolean(document.getElementById("noRepeatCheckbox").checked);
+      renderAll();
+      await pushStateToFirebase();
+    };
+
+    window.resetDraw = async function () {
+      if (!confirm("Να μηδενιστούν όλα τα αποτελέσματα και να ξαναρχίσει η λίστα από το #156;")) return;
+      state.currentPrizeIndex = 0;
+      state.prizes = [...DEFAULT_PRIZES];
+      state.results = [];
+      renderAll();
+      await pushStateToFirebase();
+      document.getElementById("statusMsg").textContent = "Η κλήρωση μηδενίστηκε πλήρως.";
+    };
+
+    window.copyViewerLink = function () {
+      const viewerUrl = `${window.location.origin}${window.location.pathname}`;
+      navigator.clipboard?.writeText(viewerUrl);
+      document.getElementById("statusMsg").textContent = `Αντιγράφηκε το link θεατών: ${viewerUrl}`;
+    };
+
+    window.renderResultsList = function (listId, searchInputId) {
+      const container = document.getElementById(listId);
+      const query = (document.getElementById(searchInputId)?.value || "").trim().toLowerCase();
+      if (!container) return;
+
+      const list = (state.results || []).filter(item => {
+        if (!query) return true;
+        return (
+          String(item.number).toLowerCase().includes(query) ||
+          String(item.prize || "").toLowerCase().includes(query)
+        );
+      });
+
+      container.innerHTML = "";
+      if (list.length === 0) {
+        container.innerHTML = `<div class="muted">Δεν υπάρχουν αποτελέσματα ακόμη.</div>`;
+        return;
+      }
+
+      for (const item of list) {
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.innerHTML = `
+          <span class="result-num">#${item.number}</span>
+          <span class="result-prize">${item.prize || ""}</span>
+        `;
+        container.appendChild(div);
+      }
+    };
+
+    function renderAll() {
+      const currentPrize = getCurrentPrizeText();
+      document.getElementById("nowDrawingText").textContent = `Τώρα κληρώνουμε το ${currentPrize}`;
+
+      const results = state.results || [];
+      const latest = results[0];
+
+      document.getElementById("adminLatestNum").textContent = latest ? latest.number : "—";
+      document.getElementById("adminLatestPrize").textContent = latest ? latest.prize : "Δεν έχει γίνει κλήρωση ακόμη";
+      document.getElementById("adminCount").textContent = results.length;
+      document.getElementById("totalPrizesCount").textContent = (state.prizes || []).length;
+
+      document.getElementById("viewerLatestNum").textContent = latest ? latest.number : "—";
+      document.getElementById("viewerLatestPrize").textContent = latest ? latest.prize : "Αναμονή για την επόμενη κλήρωση...";
+      document.getElementById("viewerCount").textContent = results.length;
+
+      if (document.getElementById("minNum")) {
+        document.getElementById("minNum").value = state.min ?? 1;
+        document.getElementById("maxNum").value = state.max ?? 200;
+        document.getElementById("noRepeatCheckbox").checked = state.noRepeat !== false;
+      }
+
+      populatePrizeSelect();
+      renderResultsList("adminResults", "searchAdmin");
+      renderResultsList("viewerResults", "searchViewer");
+      drawWheel();
+    }
+
+    async function pushStateToFirebase() {
+      try {
+        await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (err) {
+        console.warn("Firebase sync skipped:", err);
+      }
+    }
+
+    async function pollFirebase() {
+      if (isSpinning) return;
+      try {
+        const res = await fetch(DB_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          state = {
+            min: data.min ?? 1,
+            max: data.max ?? 200,
+            noRepeat: data.noRepeat !== false,
+            currentPrizeIndex: data.currentPrizeIndex ?? 0,
+            prizes: Array.isArray(data.prizes) && data.prizes.length > 0 ? data.prizes : [...DEFAULT_PRIZES],
+            results: Array.isArray(data.results) ? data.results : []
+          };
+          renderAll();
+        }
+      } catch (err) {
+        // Παραμένει η τοπική κατάσταση αν δεν υπάρχει πρόσβαση στο Firebase
+      }
+    }
+
+    renderAll();
+    pollFirebase();
+    setInterval(pollFirebase, 2500);
+  </script>
+</body>
+</html>
