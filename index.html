@@ -1,1383 +1,325 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Τροχός της Τύχης - Ζωντανή Κλήρωση</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Τροχός Κλήρωσης — Bazaar 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    animation: {
-                        'bounce-in': 'bounceIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
-                        'pop-glow': 'popGlow 0.9s ease-out',
-                    },
-                    keyframes: {
-                        bounceIn: {
-                            '0%': { opacity: '0', transform: 'scale(0.6)' },
-                            '100%': { opacity: '1', transform: 'scale(1)' },
-                        },
-                        popGlow: {
-                            '0%': { transform: 'scale(0.92)', boxShadow: '0 0 0 0 rgba(251, 191, 36, 0.7)' },
-                            '50%': { transform: 'scale(1.03)', boxShadow: '0 0 40px 10px rgba(251, 191, 36, 0.35)' },
-                            '100%': { transform: 'scale(1)', boxShadow: '0 0 25px 0 rgba(251, 191, 36, 0.15)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 8px; }
-        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.5); border-radius: 8px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.8); }
+    * {
+      box-sizing: border-box;
+    }
 
-        @keyframes pointerTick {
-            0% { transform: translateX(-50%) rotate(0deg); }
-            35% { transform: translateX(-50%) rotate(-24deg); }
-            100% { transform: translateX(-50%) rotate(0deg); }
-        }
-        .pointer-tick {
-            animation: pointerTick 0.12s ease-out;
-        }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
 
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.74);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
 
-        .wheel-glow {
-            box-shadow: 0 0 60px -15px rgba(99, 102, 241, 0.45), 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-        }
-    </style>
+    .top-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .top-banner-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #fcd34d;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .top-banner-prize {
+      font-size: clamp(1.25rem, 2.8vw, 1.9rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .grid-admin {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-admin {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(390px, 82vw);
+      height: min(390px, 82vw);
+      margin: 10px auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 32px solid var(--accent);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .center-btn {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: linear-gradient(145deg, #f59e0b, #d97706);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .center-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+
+    .center-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: #334155;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-success {
+      background: var(--accent-2);
+      color: #06281e;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .latest-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .latest-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #34d399;
+      line-height: 1.1;
+    }
+
+    .latest-prize {
+      margin-top: 6px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .results-list {
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .result-num {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .result-prize {
+      font-size: 0.92rem;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-link {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-link a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white overflow-x-hidden">
-
-    <!-- Ambient Background Glows -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/2 -right-40 w-[30rem] h-[30rem] bg-purple-600/15 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+<body>
+  <div class="container">
+    <div class="top-banner">
+      <div class="top-banner-label">Τρέχουσα Κλήρωση</div>
+      <div id="nowDrawingText" class="top-banner-prize">Τώρα κληρώνουμε το ...</div>
     </div>
 
-    <!-- TOP HEADER -->
-    <header class="w-full border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <!-- Brand & Event Title -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center shadow-lg shadow-orange-500/25 shrink-0">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <!-- Editable title in Admin Mode; static heading in Viewer Mode -->
-                    <input type="text" id="adminTitleInput" value="Κλήρωση Bazaar 2026" 
-                        aria-label="Τίτλος Κλήρωσης"
-                        class="hidden bg-transparent text-base sm:text-xl font-extrabold text-white tracking-tight focus:outline-none focus:ring-2 focus:ring-indigo-500/50 rounded-lg px-1.5 -ml-1.5 w-full truncate hover:bg-slate-800/50 transition" />
-                    <h1 id="viewerTitleHeading" class="text-base sm:text-xl font-extrabold text-white tracking-tight truncate">
-                        Κλήρωση Bazaar 2026
-                    </h1>
-                    <div class="flex items-center gap-2 text-[11px] text-slate-400">
-                        <span id="liveConnectionDot" class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="liveConnectionText">Σύνδεση με ζωντανά αποτελέσματα...</span>
-                    </div>
-                </div>
-            </div>
+    <!-- ΟΨΗ ΔΙΑΧΕΙΡΙΣΤΗ (?admin=1) -->
+    <div id="adminView" class="grid-admin" style="display: none;">
+      <div class="card">
+        <h2>Τροχός Κλήρωσης</h2>
 
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2 shrink-0">
-                <!-- Admin-only quick actions -->
-                <button id="copyViewerLinkBtn" type="button"
-                    class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 transition active:scale-95 items-center gap-1.5">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
-                    </svg>
-                    <span>Αντιγραφή Link Θεατών</span>
-                </button>
-
-                <!-- Switch between Admin & Viewer Preview -->
-                <button id="toggleRoleBtn" type="button"
-                    class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95 items-center gap-1.5">
-                    <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                    </svg>
-                    <span id="toggleRoleBtnText">Όψη Θεατή</span>
-                </button>
-
-                <!-- Sound Mute Toggle (Admin) -->
-                <button id="muteBtn" type="button" title="Ήχος"
-                    class="hidden p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition active:scale-95">
-                    <svg id="soundOnIcon" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
-                    </svg>
-                    <svg id="soundOffIcon" class="w-5 h-5 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
-                    </svg>
-                </button>
-            </div>
+        <div class="field">
+          <label for="prizeSelect">Επιλογή ή αλλαγή τρέχοντος δώρου</label>
+          <select id="prizeSelect"></select>
         </div>
-    </header>
 
-    <!-- Global Toast Banner -->
-    <div id="globalToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl border backdrop-blur-md transition-all"></div>
-
-    <!-- ===================================================================== -->
-    <!-- VIEW 1: LIVE VIEWER SCOREBOARD (Default for anyone opening the link)  -->
-    <!-- ===================================================================== -->
-    <main id="viewerMain" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-6">
-        
-        <!-- Latest Drawn Number Hero Card -->
-        <section id="viewerLatestCard" class="glass-panel rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-amber-400/30 relative overflow-hidden">
-            <div class="absolute inset-0 bg-gradient-to-b from-amber-500/10 via-transparent to-indigo-500/10 pointer-events-none"></div>
-            
-            <div class="relative z-10">
-                <span id="viewerLatestBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
-                    Τελευταίος Τυχερός Αριθμός
-                </span>
-
-                <!-- Waiting State (when 0 draws exist) -->
-                <div id="viewerWaitingBox" class="py-8">
-                    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-amber-400 animate-pulse">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9"></circle>
-                            <path d="M12 7v5l3 3"></path>
-                        </svg>
-                    </div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">Αναμονή για την έναρξη της κλήρωσης</h2>
-                    <p class="text-sm text-slate-400 max-w-md mx-auto">
-                        Δεν χρειάζεται να κάνετε ανανέωση (refresh). Μόλις γυρίσει ο τροχός, ο τυχερός αριθμός θα εμφανιστεί εδώ αυτόματα!
-                    </p>
-                </div>
-
-                <!-- Active Winner Display -->
-                <div id="viewerActiveWinnerBox" class="hidden">
-                    <div class="my-3 py-6 px-4 rounded-2xl bg-slate-950/85 border border-slate-800 shadow-inner max-w-sm mx-auto">
-                        <span id="viewerLatestNumber" class="text-7xl sm:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 tracking-tight">
-                            —
-                        </span>
-                    </div>
-                    <p id="viewerLatestPrize" class="text-base sm:text-lg font-bold text-white mt-3 hidden"></p>
-                    <p id="viewerLatestMeta" class="text-xs text-slate-400 mt-1.5"></p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Full History List for Viewers -->
-        <section class="glass-panel rounded-3xl p-5 sm:p-6 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-700/70 pb-3.5 mb-4">
-                <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                    Όλοι οι Κληρωθέντες Αριθμοί
-                </h2>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-300 border border-slate-700">
-                    Σύνολο: <span id="viewerTotalCount" class="text-white">0</span>
-                </span>
-            </div>
-
-            <div id="viewerEmptyHistory" class="text-center py-8 text-sm text-slate-400">
-                Η λίστα των νικητών θα συμπληρώνεται εδώ σε πραγματικό χρόνο.
-            </div>
-
-            <div id="viewerHistoryGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- VIEW 2: ADMIN WHEEL STUDIO (?admin=1)                                 -->
-    <!-- ===================================================================== -->
-    <main id="adminMain" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- LEFT COLUMN: Wheel Number Setup -->
-        <section class="lg:col-span-4 glass-panel rounded-2xl p-5 shadow-xl space-y-5 order-2 lg:order-1">
-            <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
-                <h2 class="text-base font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-                    </svg>
-                    Ρυθμίσεις Τροχού
-                </h2>
-                <button id="shuffleBtn" type="button"
-                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition flex items-center gap-1.5 active:scale-95">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Ανακάτεμα
-                </button>
-            </div>
-
-            <!-- Mode Selector Tabs -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-xl border border-slate-800">
-                <button id="tabRange" type="button" class="py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition">
-                    Εύρος (Από - Έως)
-                </button>
-                <button id="tabCustom" type="button" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-                    Συγκεκριμένη Λίστα
-                </button>
-            </div>
-
-            <!-- Range Mode Inputs -->
-            <div id="rangeModePanel" class="space-y-4">
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="minNumInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Από</label>
-                        <input type="number" id="minNumInput" value="1" min="-9999" max="9999"
-                            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-500 transition" />
-                    </div>
-                    <div>
-                        <label for="maxNumInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Έως</label>
-                        <input type="number" id="maxNumInput" value="50" min="-9999" max="9999"
-                            class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-indigo-500 transition" />
-                    </div>
-                </div>
-
-                <!-- Quick Presets -->
-                <div>
-                    <span class="block text-[11px] font-medium text-slate-400 mb-1.5">Γρήγορες επιλογές:</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-preset="1-20" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition">1–20</button>
-                        <button type="button" data-preset="1-50" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition">1–50</button>
-                        <button type="button" data-preset="1-100" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition">1–100</button>
-                        <button type="button" data-preset="1-200" class="preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600/40 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white transition">1–200</button>
-                    </div>
-                </div>
-
-                <!-- Exclude Numbers -->
-                <div>
-                    <label for="excludeInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Εξαίρεση αριθμών <span class="text-slate-400 font-normal">(προαιρετικό)</span>
-                    </label>
-                    <input type="text" id="excludeInput" placeholder="π.χ. 13, 17, 25-30"
-                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition" />
-                </div>
-            </div>
-
-            <!-- Custom List Mode Inputs -->
-            <div id="customModePanel" class="space-y-3 hidden">
-                <div>
-                    <label for="customListInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Αριθμοί συμμετοχής
-                    </label>
-                    <textarea id="customListInput" rows="4" placeholder="π.χ. 101, 104, 112, 205, 310..."
-                        class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"></textarea>
-                </div>
-            </div>
-
-            <!-- Apply Button -->
-            <button id="applyNumbersBtn" type="button"
-                class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-                </svg>
-                Εφαρμογή στον Τροχό
-            </button>
-
-            <!-- Options -->
-            <div class="pt-3 border-t border-slate-700/70 space-y-3">
-                <label class="flex items-center justify-between cursor-pointer group">
-                    <div class="pr-2">
-                        <span class="block text-xs font-semibold text-slate-200">Αφαίρεση κληρωθέντος</span>
-                        <span class="block text-[11px] text-slate-400">Να μην ξανακληρωθεί ο ίδιος αριθμός</span>
-                    </div>
-                    <div class="relative inline-flex items-center shrink-0">
-                        <input type="checkbox" id="autoRemoveToggle" checked class="sr-only peer">
-                        <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                    </div>
-                </label>
-
-                <div>
-                    <div class="flex justify-between text-xs mb-1">
-                        <span class="font-semibold text-slate-300">Διάρκεια περιστροφής</span>
-                        <span id="spinDurationLabel" class="font-bold text-indigo-400">6 δευτ.</span>
-                    </div>
-                    <input type="range" id="spinDurationRange" min="3" max="12" value="6" step="1"
-                        class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
-                </div>
-            </div>
-        </section>
-
-        <!-- CENTER COLUMN: The Wheel Stage -->
-        <section class="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2 py-2">
-            
-            <!-- Optional Prize Label Input for next spin -->
-            <div class="w-full max-w-[380px] mb-3">
-                <input type="text" id="prizeInput" placeholder="🎁 Περιγραφή δώρου (προαιρετικό, π.χ. 1ο Δώρο)"
-                    class="w-full bg-slate-900/90 border border-slate-700/90 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-center text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition shadow-inner" />
-            </div>
-
-            <!-- Live Pointer Indicator -->
-            <div class="mb-3 flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 px-4 py-1 rounded-full shadow-md">
-                <span class="text-xs text-slate-400 font-medium">Δείκτης:</span>
-                <span id="livePointerNumber" class="text-base font-black text-amber-400 min-w-[2.2rem] text-center">—</span>
-            </div>
-
-            <!-- Wheel Container -->
-            <div id="wheelContainer" class="relative w-full max-w-[420px] aspect-square flex items-center justify-center select-none">
-                <!-- Mechanical Pointer -->
-                <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none drop-shadow-[0_6px_8px_rgba(0,0,0,0.65)] origin-top">
-                    <svg width="44" height="54" viewBox="0 0 44 54" fill="none">
-                        <path d="M22 52L4 16C4 7.16344 12.0589 2 22 2C31.9411 2 40 7.16344 40 16L22 52Z" fill="url(#pointerGrad)" stroke="#FFFBEB" stroke-width="2.5"/>
-                        <circle cx="22" cy="14" r="5" fill="#1E293B" stroke="#FDE68A" stroke-width="2"/>
-                        <defs>
-                            <linearGradient id="pointerGrad" x1="22" y1="2" x2="22" y2="52" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#FBBF24"/>
-                                <stop offset="0.5" stop-color="#F59E0B"/>
-                                <stop offset="1" stop-color="#DC2626"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                </div>
-
-                <!-- Canvas -->
-                <canvas id="wheelCanvas" class="w-full h-full rounded-full wheel-glow cursor-pointer"></canvas>
-
-                <!-- Center Hub Spin Button -->
-                <button id="centerSpinBtn" type="button" aria-label="Γύρισε τον τροχό"
-                    class="absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-slate-800 to-slate-950 border-4 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.45)] flex flex-col items-center justify-center text-white font-black tracking-wider uppercase hover:scale-105 active:scale-95 transition-all cursor-pointer group">
-                    <span class="text-xs sm:text-sm text-amber-300 group-hover:text-white transition">ΓΥΡΙΣΕ</span>
-                    <span class="text-[10px] text-slate-400 font-semibold mt-0.5">SPACE</span>
-                </button>
-            </div>
-
-            <!-- Primary Spin CTA Button -->
-            <div class="mt-5 w-full max-w-[320px] flex flex-col items-center gap-2">
-                <button id="mainSpinBtn" type="button"
-                    class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-400 hover:via-orange-400 hover:to-rose-500 text-white font-black text-base sm:text-lg tracking-wide shadow-xl shadow-orange-600/30 transition transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2.5">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>ΠΕΡΙΣΤΡΟΦΗ ΤΡΟΧΟΥ</span>
-                </button>
-                <p class="text-xs text-slate-400 text-center">
-                    Ενεργοί αριθμοί στον τροχό: <strong id="wheelRemainingText" class="text-slate-200">50</strong>
-                </p>
-            </div>
-        </section>
-
-        <!-- RIGHT COLUMN: Live Synced History -->
-        <section class="lg:col-span-3 glass-panel rounded-2xl p-5 shadow-xl flex flex-col order-3 max-h-[620px]">
-            <div class="flex items-center justify-between border-b border-slate-700/70 pb-3 mb-3">
-                <div>
-                    <h2 class="text-base font-bold text-white flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        Ζωντανή Λίστα
-                    </h2>
-                    <p class="text-[11px] text-slate-400">Κληρωθέντες: <span id="adminHistoryCount" class="font-bold text-slate-200">0</span></p>
-                </div>
-
-                <div class="flex items-center gap-1.5">
-                    <button id="copyHistoryBtn" type="button" title="Αντιγραφή λίστας"
-                        class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition active:scale-95">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                        </svg>
-                    </button>
-                    <button id="resetAllBtn" type="button" title="Καθαρισμός όλων για νέα κλήρωση"
-                        class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 hover:text-rose-200 border border-rose-500/30 text-xs font-semibold transition active:scale-95">
-                        Καθαρισμός
-                    </button>
-                </div>
-            </div>
-
-            <div id="adminEmptyHistory" class="flex-1 flex flex-col items-center justify-center text-center py-10 px-3">
-                <p class="text-sm font-semibold text-slate-300">Καμία κλήρωση ακόμη</p>
-                <p class="text-xs text-slate-500 mt-1">Κάθε αριθμός που βγαίνει αποστέλλεται αυτόματα στη σελίδα των θεατών.</p>
-            </div>
-
-            <div id="adminHistoryList" class="hidden flex-1 overflow-y-auto space-y-2 pr-1"></div>
-        </section>
-    </main>
-
-    <!-- FOOTER (Discreet Admin Switch for Organizer) -->
-    <footer class="w-full py-4 px-4 border-t border-slate-900/80 text-center text-xs text-slate-500 flex items-center justify-center gap-3">
-        <span>Ζωντανή Κλήρωση Bazaar 2026</span>
-        <span>•</span>
-        <button id="footerAdminLink" type="button" class="text-slate-500 hover:text-slate-300 underline decoration-slate-700 transition">
-            Διαχείριση Τροχού
-        </button>
-    </footer>
-
-    <!-- WINNER CELEBRATION MODAL (Admin) -->
-    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-        <div class="relative w-full max-w-md bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-amber-400/80 rounded-3xl p-6 sm:p-8 text-center shadow-[0_0_80px_rgba(245,158,11,0.35)] animate-bounce-in">
-            
-            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
-                <span id="modalDrawOrderLabel">1η Κλήρωση</span>
-            </div>
-
-            <h3 class="text-lg sm:text-xl font-bold text-slate-200">Ο τυχερός αριθμός είναι:</h3>
-
-            <div class="my-4 py-5 px-4 rounded-2xl bg-slate-950/90 border border-slate-700/80 shadow-inner relative overflow-hidden">
-                <span id="winnerNumberDisplay" class="relative text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-orange-500 tracking-tight">
-                    42
-                </span>
-                <p id="modalWinnerPrize" class="text-sm font-bold text-amber-300 mt-2 hidden"></p>
-            </div>
-
-            <p id="modalLiveSyncStatus" class="text-xs text-emerald-400 font-semibold mb-5">
-                ✓ Δημοσιεύτηκε ζωντανά στους θεατές!
-            </p>
-
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button id="closeWinnerModalBtn" type="button"
-                    class="flex-1 py-3 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm transition active:scale-95">
-                    Κλείσιμο
-                </button>
-                <button id="spinAgainModalBtn" type="button"
-                    class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold text-sm shadow-lg shadow-orange-600/30 transition active:scale-95">
-                    Επόμενη Κλήρωση
-                </button>
-            </div>
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="420" height="420"></canvas>
+          <button id="spinCenterBtn" class="center-btn" onclick="spinWheel()">ΓΥΡΙΣΕ</button>
         </div>
-    </div>
-
-    <!-- CONFIRMATION MODAL FOR RESETTING LIVE DATABASE -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl">
-            <h3 class="text-lg font-bold text-white mb-2">Καθαρισμός Ζωντανών Αποτελεσμάτων;</h3>
-            <p class="text-sm text-slate-300 mb-6">
-                Θα διαγραφούν όλοι οι κληρωθέντες αριθμοί και από τη σελίδα των θεατών και θα επανέλθουν όλοι οι αριθμοί στον τροχό.
-            </p>
-            <div class="flex gap-3 justify-end">
-                <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">
-                    Ακύρωση
-                </button>
-                <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">
-                    Ναι, Καθαρισμός
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- FIREBASE & APPLICATION SCRIPT -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-        import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-        // Your Firebase Configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyChpd0QIHLYcQT4XxCqczUMqMmEHHsAsmA",
-            authDomain: "bazaar-2026.firebaseapp.com",
-            databaseURL: "https://bazaar-2026-default-rtdb.europe-west1.firebasedatabase.app",
-            projectId: "bazaar-2026",
-            storageBucket: "bazaar-2026.firebasestorage.app",
-            messagingSenderId: "778627203480",
-            appId: "1:778627203480:web:d4f5867b5fd2b7aa186bed"
-        };
-
-        // Initialize Firebase & Realtime Database
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-
-        const drawsRef = ref(db, 'raffle/draws');
-        const titleRef = ref(db, 'raffle/title');
-        const connectedRef = ref(db, '.info/connected');
-
-        // --- SOUND ENGINE ---
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-            }
-            init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-            }
-            toggleMute() {
-                this.muted = !this.muted;
-                return this.muted;
-            }
-            playTick(speedRatio = 1) {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(520 + Math.min(speedRatio, 1) * 280, now);
-                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
-                    gain.gain.setValueAtTime(0.22, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.05);
-                } catch (e) {}
-            }
-            playWinFanfare() {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, idx) => {
-                        const startTime = now + idx * 0.11;
-                        const duration = idx === notes.length - 1 ? 0.75 : 0.35;
-                        const osc = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, startTime);
-                        gain.gain.setValueAtTime(0.001, startTime);
-                        gain.gain.linearRampToValueAtTime(0.25, startTime + 0.03);
-                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-                        osc.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(startTime);
-                        osc.stop(startTime + duration + 0.02);
-                    });
-                } catch (e) {}
-            }
-        }
-        const soundEngine = new SoundEngine();
-
-        // --- STATE ---
-        const PALETTE = [
-            '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6',
-            '#EC4899', '#06B6D4', '#F97316', '#6366F1', '#14B8A6'
-        ];
-
-        // Check URL parameter: ?admin=1 opens Admin Wheel Studio; plain URL opens Viewer Scoreboard
-        const urlParams = new URLSearchParams(window.location.search);
-        const isPreviewSandbox = window.location.hostname.includes('googleusercontent') || window.location.protocol === 'file:';
-
-        const state = {
-            isAdmin: urlParams.get('admin') === '1' || (isPreviewSandbox && urlParams.get('view') !== '1'),
-            mode: 'range',
-            initialNumbers: [],
-            numbers: [],
-            liveDraws: [], // Synced from Firebase: [{ id, number, prize, order, time }]
-            lastKnownLatestId: null,
-            currentAngle: 0,
-            isSpinning: false,
-            lastSliceIndex: -1,
-            autoRemove: true,
-            spinDuration: 6
-        };
-
-        // --- DOM REFERENCES ---
-        const viewerMain = document.getElementById('viewerMain');
-        const adminMain = document.getElementById('adminMain');
-        const adminTitleInput = document.getElementById('adminTitleInput');
-        const viewerTitleHeading = document.getElementById('viewerTitleHeading');
-        const liveConnectionDot = document.getElementById('liveConnectionDot');
-        const liveConnectionText = document.getElementById('liveConnectionText');
-        const copyViewerLinkBtn = document.getElementById('copyViewerLinkBtn');
-        const toggleRoleBtn = document.getElementById('toggleRoleBtn');
-        const toggleRoleBtnText = document.getElementById('toggleRoleBtnText');
-        const muteBtn = document.getElementById('muteBtn');
-        const footerAdminLink = document.getElementById('footerAdminLink');
-        const globalToast = document.getElementById('globalToast');
-
-        // Viewer DOM
-        const viewerLatestCard = document.getElementById('viewerLatestCard');
-        const viewerWaitingBox = document.getElementById('viewerWaitingBox');
-        const viewerActiveWinnerBox = document.getElementById('viewerActiveWinnerBox');
-        const viewerLatestBadge = document.getElementById('viewerLatestBadge');
-        const viewerLatestNumber = document.getElementById('viewerLatestNumber');
-        const viewerLatestPrize = document.getElementById('viewerLatestPrize');
-        const viewerLatestMeta = document.getElementById('viewerLatestMeta');
-        const viewerTotalCount = document.getElementById('viewerTotalCount');
-        const viewerEmptyHistory = document.getElementById('viewerEmptyHistory');
-        const viewerHistoryGrid = document.getElementById('viewerHistoryGrid');
-
-        // Admin DOM
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const wheelContainer = document.getElementById('wheelContainer');
-        const wheelPointer = document.getElementById('wheelPointer');
-        const livePointerNumber = document.getElementById('livePointerNumber');
-        const wheelRemainingText = document.getElementById('wheelRemainingText');
-        const prizeInput = document.getElementById('prizeInput');
-        const minNumInput = document.getElementById('minNumInput');
-        const maxNumInput = document.getElementById('maxNumInput');
-        const excludeInput = document.getElementById('excludeInput');
-        const customListInput = document.getElementById('customListInput');
-        const applyNumbersBtn = document.getElementById('applyNumbersBtn');
-        const shuffleBtn = document.getElementById('shuffleBtn');
-        const autoRemoveToggle = document.getElementById('autoRemoveToggle');
-        const spinDurationRange = document.getElementById('spinDurationRange');
-        const spinDurationLabel = document.getElementById('spinDurationLabel');
-        const mainSpinBtn = document.getElementById('mainSpinBtn');
-        const centerSpinBtn = document.getElementById('centerSpinBtn');
-        const adminHistoryCount = document.getElementById('adminHistoryCount');
-        const adminEmptyHistory = document.getElementById('adminEmptyHistory');
-        const adminHistoryList = document.getElementById('adminHistoryList');
-        const copyHistoryBtn = document.getElementById('copyHistoryBtn');
-        const resetAllBtn = document.getElementById('resetAllBtn');
-
-        // Modals
-        const winnerModal = document.getElementById('winnerModal');
-        const modalDrawOrderLabel = document.getElementById('modalDrawOrderLabel');
-        const winnerNumberDisplay = document.getElementById('winnerNumberDisplay');
-        const modalWinnerPrize = document.getElementById('modalWinnerPrize');
-        const modalLiveSyncStatus = document.getElementById('modalLiveSyncStatus');
-        const closeWinnerModalBtn = document.getElementById('closeWinnerModalBtn');
-        const spinAgainModalBtn = document.getElementById('spinAgainModalBtn');
-        const confirmModal = document.getElementById('confirmModal');
-        const cancelResetBtn = document.getElementById('cancelResetBtn');
-        const confirmResetBtn = document.getElementById('confirmResetBtn');
-
-        // --- TOAST HELPER ---
-        function showToast(msg, type = 'info') {
-            globalToast.textContent = msg;
-            globalToast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl border backdrop-blur-md transition-all';
-            if (type === 'success') {
-                globalToast.classList.add('bg-emerald-950/90', 'border-emerald-500/60', 'text-emerald-200');
-            } else if (type === 'error') {
-                globalToast.classList.add('bg-rose-950/90', 'border-rose-500/60', 'text-rose-200');
-            } else {
-                globalToast.classList.add('bg-slate-900/95', 'border-indigo-500/50', 'text-indigo-200');
-            }
-            clearTimeout(globalToast._t);
-            globalToast._t = setTimeout(() => globalToast.classList.add('hidden'), 3500);
-        }
-
-        // --- MODE SWITCHING (ADMIN VS VIEWER) ---
-        function applyViewMode() {
-            if (state.isAdmin) {
-                viewerMain.classList.add('hidden');
-                adminMain.classList.remove('hidden');
-                adminTitleInput.classList.remove('hidden');
-                viewerTitleHeading.classList.add('hidden');
-
-                copyViewerLinkBtn.classList.remove('hidden');
-                copyViewerLinkBtn.classList.add('flex');
-                toggleRoleBtn.classList.remove('hidden');
-                toggleRoleBtn.classList.add('flex');
-                toggleRoleBtnText.textContent = 'Όψη Θεατή';
-                muteBtn.classList.remove('hidden');
-
-                footerAdminLink.textContent = 'Προβολή Σελίδας Θεατών';
-                setTimeout(resizeCanvas, 30);
-            } else {
-                adminMain.classList.add('hidden');
-                viewerMain.classList.remove('hidden');
-                adminTitleInput.classList.add('hidden');
-                viewerTitleHeading.classList.remove('hidden');
-
-                copyViewerLinkBtn.classList.add('hidden');
-                copyViewerLinkBtn.classList.remove('flex');
-                muteBtn.classList.add('hidden');
-
-                // Show quick return button if user came from admin session
-                if (urlParams.get('admin') === '1' || isPreviewSandbox) {
-                    toggleRoleBtn.classList.remove('hidden');
-                    toggleRoleBtn.classList.add('flex');
-                    toggleRoleBtnText.textContent = 'Επιστροφή στον Τροχό';
-                } else {
-                    toggleRoleBtn.classList.add('hidden');
-                }
-                footerAdminLink.textContent = 'Διαχείριση Τροχού';
-            }
-        }
-
-        toggleRoleBtn.addEventListener('click', () => {
-            state.isAdmin = !state.isAdmin;
-            applyViewMode();
-        });
-
-        footerAdminLink.addEventListener('click', () => {
-            state.isAdmin = !state.isAdmin;
-            applyViewMode();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // Copy clean Viewer URL (strips ?admin=1 so viewers only see results)
-        copyViewerLinkBtn.addEventListener('click', () => {
-            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
-            const temp = document.createElement('textarea');
-            temp.value = cleanUrl;
-            temp.style.position = 'fixed';
-            temp.style.left = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('Αντιγράφηκε το link των θεατών! Στείλτε το στους συμμετέχοντες.', 'success');
-            } catch (e) {
-                showToast('Αδυναμία αντιγραφής συνδέσμου.', 'error');
-            }
-            document.body.removeChild(temp);
-        });
-
-        // --- FIREBASE REALTIME LISTENERS ---
-        onValue(connectedRef, (snap) => {
-            if (snap.val() === true) {
-                liveConnectionDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                liveConnectionText.textContent = 'Ζωντανή Σύνδεση Ενεργή';
-            } else {
-                liveConnectionDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                liveConnectionText.textContent = 'Σύνδεση με διακομιστή...';
-            }
-        });
-
-        // Sync Event Title
-        onValue(titleRef, (snapshot) => {
-            const val = snapshot.val();
-            if (val && typeof val === 'string') {
-                viewerTitleHeading.textContent = val;
-                if (document.activeElement !== adminTitleInput) {
-                    adminTitleInput.value = val;
-                }
-            }
-        });
-
-        adminTitleInput.addEventListener('change', () => {
-            const newTitle = adminTitleInput.value.trim() || 'Κλήρωση Bazaar 2026';
-            set(titleRef, newTitle).catch(() => {});
-        });
-
-        // Sync Live Draws from Firebase
-        onValue(drawsRef, (snapshot) => {
-            const data = snapshot.val();
-            const list = [];
-            if (data) {
-                Object.entries(data).forEach(([key, val]) => {
-                    list.push({ id: key, ...val });
-                });
-                list.sort((a, b) => (b.order || 0) - (a.order || 0));
-            }
-
-            const previousTopId = state.lastKnownLatestId;
-            state.liveDraws = list;
-
-            if (list.length > 0) {
-                state.lastKnownLatestId = list[0].id;
-                // Trigger celebratory pulse for viewers when a brand new number arrives
-                if (previousTopId !== null && previousTopId !== list[0].id && !state.isAdmin) {
-                    viewerLatestCard.classList.remove('animate-pop-glow');
-                    void viewerLatestCard.offsetWidth;
-                    viewerLatestCard.classList.add('animate-pop-glow');
-                    if (typeof confetti === 'function') {
-                        confetti({ particleCount: 60, spread: 65, origin: { y: 0.55 } });
-                    }
-                }
-            } else {
-                state.lastKnownLatestId = null;
-            }
-
-            renderViewerBoard();
-            renderAdminHistory();
-        }, (error) => {
-            liveConnectionDot.className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
-            liveConnectionText.textContent = 'Σφάλμα σύνδεσης βάσης δεδομένων';
-        });
-
-        // --- RENDER VIEWER SCOREBOARD ---
-        function renderViewerBoard() {
-            const draws = state.liveDraws;
-            viewerTotalCount.textContent = draws.length;
-
-            if (draws.length === 0) {
-                viewerWaitingBox.classList.remove('hidden');
-                viewerActiveWinnerBox.classList.add('hidden');
-                viewerEmptyHistory.classList.remove('hidden');
-                viewerHistoryGrid.classList.add('hidden');
-                viewerHistoryGrid.innerHTML = '';
-                return;
-            }
-
-            // Latest winner
-            const latest = draws[0];
-            viewerWaitingBox.classList.add('hidden');
-            viewerActiveWinnerBox.classList.remove('hidden');
-
-            viewerLatestBadge.textContent = `Τελευταίος Τυχερός (#${latest.order || draws.length})`;
-            viewerLatestNumber.textContent = latest.number;
-
-            if (latest.prize && latest.prize.trim()) {
-                viewerLatestPrize.textContent = `🎁 ${latest.prize}`;
-                viewerLatestPrize.classList.remove('hidden');
-            } else {
-                viewerLatestPrize.classList.add('hidden');
-            }
-            viewerLatestMeta.textContent = latest.time ? `Κληρώθηκε στις ${latest.time}` : '';
-
-            // Full History Grid
-            viewerEmptyHistory.classList.add('hidden');
-            viewerHistoryGrid.classList.remove('hidden');
-
-            viewerHistoryGrid.innerHTML = draws.map((item, idx) => {
-                const isFirst = idx === 0;
-                return `
-                    <div class="flex items-center justify-between p-3.5 rounded-2xl border ${
-                        isFirst 
-                            ? 'bg-amber-500/15 border-amber-400/50 shadow-md' 
-                            : 'bg-slate-900/80 border-slate-800'
-                    }">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <span class="w-8 h-8 rounded-xl shrink-0 ${
-                                isFirst ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-300 font-bold'
-                            } text-xs flex items-center justify-center">
-                                #${item.order}
-                            </span>
-                            <div class="min-w-0">
-                                <div class="text-xl font-black ${isFirst ? 'text-amber-300' : 'text-white'} leading-tight">
-                                    ${item.number}
-                                </div>
-                                ${item.prize ? `<div class="text-xs text-slate-300 truncate mt-0.5">🎁 ${escapeHtml(item.prize)}</div>` : ''}
-                            </div>
-                        </div>
-                        <span class="text-[11px] text-slate-400 font-mono shrink-0 ml-2">${item.time || ''}</span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // --- RENDER ADMIN HISTORY ---
-        function renderAdminHistory() {
-            const draws = state.liveDraws;
-            adminHistoryCount.textContent = draws.length;
-
-            if (draws.length === 0) {
-                adminEmptyHistory.classList.remove('hidden');
-                adminHistoryList.classList.add('hidden');
-                adminHistoryList.innerHTML = '';
-                return;
-            }
-
-            adminEmptyHistory.classList.add('hidden');
-            adminHistoryList.classList.remove('hidden');
-
-            adminHistoryList.innerHTML = draws.map((item, idx) => {
-                const isLatest = idx === 0;
-                return `
-                    <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${
-                        isLatest ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-900/75 border-slate-800'
-                    }">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-lg shrink-0 ${
-                                isLatest ? 'bg-amber-400 text-slate-950 font-black' : 'bg-slate-800 text-slate-300 font-bold'
-                            } text-[11px] flex items-center justify-center">
-                                #${item.order}
-                            </span>
-                            <div class="min-w-0">
-                                <span class="text-base font-black ${isLatest ? 'text-amber-300' : 'text-white'}">
-                                    ${item.number}
-                                </span>
-                                ${item.prize ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.prize)}</p>` : ''}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[10px] text-slate-500 font-mono">${item.time || ''}</span>
-                            <button type="button" data-delete-id="${item.id}" title="Διαγραφή αυτής της εγγραφής"
-                                class="delete-draw-btn p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            document.querySelectorAll('.delete-draw-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = btn.dataset.deleteId;
-                    if (id) {
-                        remove(ref(db, `raffle/draws/${id}`))
-                            .then(() => showToast('Η εγγραφή αφαιρέθηκε.', 'info'))
-                            .catch(() => showToast('Σφάλμα διαγραφής.', 'error'));
-                    }
-                });
-            });
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        // --- WHEEL NUMBER PARSING ---
-        function parseExcludedNumbers(str) {
-            const excluded = new Set();
-            if (!str || !str.trim()) return excluded;
-            const parts = str.split(/[,;\s]+/);
-            for (const part of parts) {
-                if (!part) continue;
-                if (part.includes('-') && !part.startsWith('-')) {
-                    const [sStr, eStr] = part.split('-');
-                    const s = parseInt(sStr, 10);
-                    const e = parseInt(eStr, 10);
-                    if (!isNaN(s) && !isNaN(e) && Math.abs(e - s) <= 2000) {
-                        for (let i = Math.min(s, e); i <= Math.max(s, e); i++) excluded.add(i);
-                    }
-                } else {
-                    const num = parseInt(part, 10);
-                    if (!isNaN(num)) excluded.add(num);
-                }
-            }
-            return excluded;
-        }
-
-        function buildNumbersFromInputs(silent = false) {
-            if (state.isSpinning) return;
-            let generated = [];
-
-            if (state.mode === 'range') {
-                const minVal = parseInt(minNumInput.value, 10);
-                const maxVal = parseInt(maxNumInput.value, 10);
-                if (isNaN(minVal) || isNaN(maxVal) || minVal > maxVal) {
-                    showToast('Ελέγξτε το εύρος αριθμών (Από - Έως).', 'error');
-                    return;
-                }
-                if (maxVal - minVal + 1 > 1000) {
-                    showToast('Μέγιστο πλήθος: 1.000 αριθμοί.', 'error');
-                    return;
-                }
-                const excluded = parseExcludedNumbers(excludeInput.value);
-                for (let i = minVal; i <= maxVal; i++) {
-                    if (!excluded.has(i)) generated.push(i);
-                }
-            } else {
-                const tokens = customListInput.value.split(/[,;\n\r\t\s]+/).filter(Boolean);
-                const unique = new Set();
-                for (const t of tokens) {
-                    const n = Number(t);
-                    if (!isNaN(n) && Number.isFinite(n)) unique.add(n);
-                }
-                generated = Array.from(unique).slice(0, 1000);
-            }
-
-            if (generated.length < 2) {
-                showToast('Χρειάζονται τουλάχιστον 2 αριθμοί στον τροχό.', 'error');
-                return;
-            }
-
-            state.initialNumbers = [...generated];
-            state.numbers = [...generated];
-            state.currentAngle = 0;
-            state.lastSliceIndex = -1;
-
-            updateCounters();
-            drawWheel();
-            updateLivePointer();
-            if (!silent) showToast(`Ο τροχός ενημερώθηκε με ${state.numbers.length} αριθμούς!`, 'success');
-        }
-
-        function shuffleNumbers() {
-            if (state.isSpinning || state.numbers.length < 2) return;
-            for (let i = state.numbers.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [state.numbers[i], state.numbers[j]] = [state.numbers[j], state.numbers[i]];
-            }
-            drawWheel();
-            updateLivePointer();
-            showToast('Οι αριθμοί ανακατεύτηκαν!', 'info');
-        }
-
-        // --- CANVAS DRAWING ---
-        function resizeCanvas() {
-            if (!state.isAdmin) return;
-            const rect = wheelContainer.getBoundingClientRect();
-            const size = Math.max(260, Math.floor(rect.width));
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            drawWheel();
-        }
-
-        function getLabelStep(count) {
-            if (count <= 65) return 1;
-            if (count <= 130) return 2;
-            if (count <= 260) return 5;
-            if (count <= 520) return 10;
-            return 20;
-        }
-
-        function getSliceColor(index, total) {
-            const len = PALETTE.length;
-            if (index === total - 1 && total % len === 1 && total > 1) return PALETTE[2];
-            return PALETTE[index % len];
-        }
-
-        function drawWheel() {
-            const dpr = window.devicePixelRatio || 1;
-            const size = canvas.width / dpr;
-            if (size <= 0) return;
-
-            const cx = size / 2;
-            const cy = size / 2;
-            const outerRimWidth = Math.max(8, size * 0.024);
-            const radius = cx - outerRimWidth;
-
-            ctx.clearRect(0, 0, size, size);
-            const count = state.numbers.length;
-
-            if (count === 0) {
-                ctx.beginPath();
-                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-                ctx.fillStyle = '#1E293B';
-                ctx.fill();
-                ctx.fillStyle = '#94A3B8';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('Δεν υπάρχουν αριθμοί', cx, cy - 45);
-                return;
-            }
-
-            const arc = (Math.PI * 2) / count;
-            const baseOffset = -Math.PI / 2 + state.currentAngle;
-            const labelStep = getLabelStep(count);
-            const arcChord = radius * arc;
-            const rawFontSize = count <= 24 
-                ? Math.min(22, radius * 0.11) 
-                : Math.max(8.5, Math.min(18, arcChord * labelStep * 0.56));
-
-            ctx.save();
-            for (let i = 0; i < count; i++) {
-                const startAngle = baseOffset + i * arc;
-                const endAngle = startAngle + arc;
-
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, radius, startAngle, endAngle);
-                ctx.closePath();
-
-                ctx.fillStyle = getSliceColor(i, count);
-                ctx.fill();
-
-                if (count <= 250) {
-                    ctx.lineWidth = count > 90 ? 0.6 : 1.4;
-                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.38)';
-                    ctx.stroke();
-                }
-
-                if (i % labelStep === 0) {
-                    ctx.save();
-                    const midAngle = startAngle + arc / 2;
-                    ctx.translate(cx, cy);
-                    ctx.rotate(midAngle);
-
-                    ctx.textAlign = 'right';
-                    ctx.textBaseline = 'middle';
-                    ctx.font = `800 ${rawFontSize.toFixed(1)}px Inter, sans-serif`;
-
-                    const textStr = String(state.numbers[i]);
-                    const textRadius = radius - Math.max(12, size * 0.036);
-
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-                    ctx.fillText(textStr, textRadius + 1, 1.5);
-                    ctx.fillStyle = '#FFFFFF';
-                    ctx.fillText(textStr, textRadius, 0);
-                    ctx.restore();
-                } else if (count <= 180) {
-                    const midAngle = startAngle + arc / 2;
-                    const dotR = radius - Math.max(8, size * 0.022);
-                    ctx.beginPath();
-                    ctx.arc(cx + Math.cos(midAngle) * dotR, cy + Math.sin(midAngle) * dotR, 1.4, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-                    ctx.fill();
-                }
-            }
-            ctx.restore();
-
-            // Outer Metallic Bezel
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius + outerRimWidth / 2, 0, Math.PI * 2);
-            ctx.lineWidth = outerRimWidth;
-            const rimGrad = ctx.createLinearGradient(0, 0, size, size);
-            rimGrad.addColorStop(0, '#FDE68A');
-            rimGrad.addColorStop(0.5, '#D97706');
-            rimGrad.addColorStop(1, '#78350F');
-            ctx.strokeStyle = rimGrad;
-            ctx.stroke();
-        }
-
-        // --- SPIN LOGIC & FIREBASE PUSH ---
-        function getCurrentSliceIndex() {
-            const count = state.numbers.length;
-            if (count === 0) return -1;
-            const arc = (Math.PI * 2) / count;
-            const normalized = ((state.currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            const pointerRelative = (Math.PI * 2 - normalized) % (Math.PI * 2);
-            return Math.floor(pointerRelative / arc) % count;
-        }
-
-        function updateLivePointer() {
-            const idx = getCurrentSliceIndex();
-            livePointerNumber.textContent = (idx >= 0 && idx < state.numbers.length) ? state.numbers[idx] : '—';
-        }
-
-        function triggerPointerTick() {
-            wheelPointer.classList.remove('pointer-tick');
-            void wheelPointer.offsetWidth;
-            wheelPointer.classList.add('pointer-tick');
-        }
-
-        function spinWheel() {
-            if (state.isSpinning || state.numbers.length === 0) return;
-            closeWinnerModal();
-            soundEngine.init();
-
-            state.isSpinning = true;
-            setControlsDisabled(true);
-
-            const durationMs = state.spinDuration * 1000;
-            const startAngle = state.currentAngle;
-
-            const randomBuffer = new Uint32Array(2);
-            window.crypto.getRandomValues(randomBuffer);
-            const randSpins = 6 + (randomBuffer[0] % 5);
-            const randFraction = randomBuffer[1] / 0xFFFFFFFF;
-            const totalDeltaAngle = (randSpins + randFraction) * Math.PI * 2;
-
-            const startTime = performance.now();
-            const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
-
-            function animateFrame(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / durationMs, 1);
-                state.currentAngle = startAngle + totalDeltaAngle * easeOutQuint(progress);
-                drawWheel();
-
-                const currentIdx = getCurrentSliceIndex();
-                if (currentIdx !== state.lastSliceIndex) {
-                    state.lastSliceIndex = currentIdx;
-                    updateLivePointer();
-                    triggerPointerTick();
-                    soundEngine.playTick(1 - progress);
-                }
-
-                if (progress < 1) {
-                    requestAnimationFrame(animateFrame);
-                } else {
-                    finishSpin();
-                }
-            }
-            requestAnimationFrame(animateFrame);
-        }
-
-        async function finishSpin() {
-            state.isSpinning = false;
-            setControlsDisabled(false);
-
-            const winnerIdx = getCurrentSliceIndex();
-            if (winnerIdx < 0 || winnerIdx >= state.numbers.length) return;
-
-            const winningNumber = state.numbers[winnerIdx];
-            const prizeText = prizeInput.value.trim();
-            const nextOrder = state.liveDraws.length + 1;
-            const timeStr = new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-            // Remove from local wheel if autoRemove is active
-            if (state.autoRemove) {
-                state.numbers.splice(winnerIdx, 1);
-                state.lastSliceIndex = -1;
-                drawWheel();
-                updateLivePointer();
-            }
-            updateCounters();
-
-            // Clear prize input for next draw
-            prizeInput.value = '';
-
-            // Celebrations
-            soundEngine.playWinFanfare();
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
-            }
-
-            // Open Winner Modal immediately
-            modalDrawOrderLabel.textContent = `${nextOrder}η Κλήρωση`;
-            winnerNumberDisplay.textContent = winningNumber;
-            if (prizeText) {
-                modalWinnerPrize.textContent = `🎁 ${prizeText}`;
-                modalWinnerPrize.classList.remove('hidden');
-            } else {
-                modalWinnerPrize.classList.add('hidden');
-            }
-            modalLiveSyncStatus.textContent = '⏳ Αποστολή στη σελίδα θεατών...';
-            modalLiveSyncStatus.className = 'text-xs text-amber-300 font-semibold mb-5';
-
-            spinAgainModalBtn.disabled = state.numbers.length === 0;
-            winnerModal.classList.remove('hidden');
-            winnerModal.classList.add('flex');
-
-            // Push result to Firebase Realtime Database
-            try {
-                await push(drawsRef, {
-                    number: winningNumber,
-                    prize: prizeText,
-                    order: nextOrder,
-                    time: timeStr,
-                    createdAt: Date.now()
-                });
-                modalLiveSyncStatus.textContent = '✓ Δημοσιεύτηκε ζωντανά στους θεατές!';
-                modalLiveSyncStatus.className = 'text-xs text-emerald-400 font-semibold mb-5';
-            } catch (err) {
-                modalLiveSyncStatus.textContent = '⚠️ Σφάλμα αποστολής στη βάση. Ελέγξτε τη σύνδεση.';
-                modalLiveSyncStatus.className = 'text-xs text-rose-400 font-semibold mb-5';
-            }
-        }
-
-        function closeWinnerModal() {
-            winnerModal.classList.add('hidden');
-            winnerModal.classList.remove('flex');
-        }
-
-        function updateCounters() {
-            wheelRemainingText.textContent = state.numbers.length;
-            const disabled = state.numbers.length === 0 || state.isSpinning;
-            mainSpinBtn.disabled = disabled;
-            centerSpinBtn.disabled = disabled;
-        }
-
-        function setControlsDisabled(disabled) {
-            mainSpinBtn.disabled = disabled || state.numbers.length === 0;
-            centerSpinBtn.disabled = disabled || state.numbers.length === 0;
-            applyNumbersBtn.disabled = disabled;
-            shuffleBtn.disabled = disabled;
-            resetAllBtn.disabled = disabled;
-        }
-
-        // --- EVENT LISTENERS ---
-        document.getElementById('tabRange').addEventListener('click', () => {
-            state.mode = 'range';
-            document.getElementById('tabRange').className = 'py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition';
-            document.getElementById('tabCustom').className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-            document.getElementById('rangeModePanel').classList.remove('hidden');
-            document.getElementById('customModePanel').classList.add('hidden');
-        });
-
-        document.getElementById('tabCustom').addEventListener('click', () => {
-            state.mode = 'custom';
-            document.getElementById('tabCustom').className = 'py-2 px-3 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition';
-            document.getElementById('tabRange').className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
-            document.getElementById('customModePanel').classList.remove('hidden');
-            document.getElementById('rangeModePanel').classList.add('hidden');
-        });
-
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const [min, max] = btn.dataset.preset.split('-');
-                minNumInput.value = min;
-                maxNumInput.value = max;
-                buildNumbersFromInputs();
-            });
-        });
-
-        applyNumbersBtn.addEventListener('click', () => buildNumbersFromInputs(false));
-        shuffleBtn.addEventListener('click', shuffleNumbers);
-        autoRemoveToggle.addEventListener('change', (e) => { state.autoRemove = e.target.checked; });
-        spinDurationRange.addEventListener('input', (e) => {
-            state.spinDuration = parseInt(e.target.value, 10);
-            spinDurationLabel.textContent = `${state.spinDuration} δευτ.`;
-        });
-
-        mainSpinBtn.addEventListener('click', spinWheel);
-        centerSpinBtn.addEventListener('click', spinWheel);
-        canvas.addEventListener('click', spinWheel);
-
-        closeWinnerModalBtn.addEventListener('click', closeWinnerModal);
-        spinAgainModalBtn.addEventListener('click', () => {
-            closeWinnerModal();
-            spinWheel();
-        });
-
-        muteBtn.addEventListener('click', () => {
-            const isMuted = soundEngine.toggleMute();
-            document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);
-            document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);
-        });
-
-        // Copy text results
-        copyHistoryBtn.addEventListener('click', () => {
-            if (state.liveDraws.length === 0) {
-                showToast('Δεν υπάρχουν αποτελέσματα για αντιγραφή.', 'info');
-                return;
-            }
-            const title = adminTitleInput.value.trim() || 'Κλήρωση';
-            const ordered = [...state.liveDraws].reverse();
-            const lines = ordered.map(d => `#${d.order}: ${d.number}${d.prize ? ` (${d.prize})` : ''}`);
-            const temp = document.createElement('textarea');
-            temp.value = `${title}\n${lines.join('\n')}`;
-            temp.style.position = 'fixed';
-            temp.style.left = '-9999px';
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('Τα αποτελέσματα αντιγράφηκαν!', 'success');
-            } catch (e) {}
-            document.body.removeChild(temp);
-        });
-
-        // Clear all draws in Firebase & restore wheel
-        resetAllBtn.addEventListener('click', () => {
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        });
-        cancelResetBtn.addEventListener('click', () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-        confirmResetBtn.addEventListener('click', async () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            try {
-                await remove(drawsRef);
-                state.numbers = [...state.initialNumbers];
-                state.currentAngle = 0;
-                state.lastSliceIndex = -1;
-                updateCounters();
-                drawWheel();
-                updateLivePointer();
-                showToast('Η κλήρωση καθαρίστηκε και επανήλθαν όλοι οι αριθμοί.', 'success');
-            } catch (e) {
-                showToast('Σφάλμα κατά τον καθαρισμό.', 'error');
-            }
-        });
-
-        window.addEventListener('keydown', (e) => {
-            if (!state.isAdmin) return;
-            const tag = document.activeElement.tagName.toLowerCase();
-            if (tag === 'input' || tag === 'textarea') return;
-            if (e.code === 'Space') {
-                e.preventDefault();
-                if (!winnerModal.classList.contains('hidden')) {
-                    if (state.numbers.length > 0) spinWheel();
-                    else closeWinnerModal();
-                } else {
-                    spinWheel();
-                }
-            }
-        });
-
-        window.addEventListener('resize', resizeCanvas);
-
-        // --- INITIALIZATION ---
-        buildNumbersFromInputs(true);
-        applyViewMode();
-    </script>
-</body>
-</html>
